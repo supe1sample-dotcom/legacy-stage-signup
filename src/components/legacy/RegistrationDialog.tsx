@@ -1,10 +1,8 @@
-import { useMutation } from "@tanstack/react-query";
-import { useServerFn } from "@tanstack/react-start";
-import { Loader2 } from "lucide-react";
-import { useState, type FormEvent } from "react";
+import { saveRegistration, startRegistration, RegistrationIssue } from "@/lib/saveRegistration";
+import { motion, useReducedMotion } from "motion/react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 
 import { eventConfig, type FieldConfig } from "@/config/event";
-import { submitRegistration } from "@/lib/registration.functions";
 import {
   isFieldVisible,
   validateField,
@@ -12,7 +10,6 @@ import {
   type RegistrationValues,
 } from "@/lib/registration";
 import { Modal } from "./Modal";
-import { Ornament } from "./primitives";
 
 const FIELDS = eventConfig.registration.fields;
 
@@ -20,14 +17,12 @@ function Field({
   field,
   value,
   error,
-  disabled,
   onChange,
   onBlur,
 }: {
   field: FieldConfig;
   value: string;
   error: string | undefined;
-  disabled: boolean;
   onChange: (value: string) => void;
   onBlur: () => void;
 }) {
@@ -37,7 +32,6 @@ function Field({
     id,
     name: field.name,
     value,
-    disabled,
     onBlur,
     "aria-invalid": error !== undefined,
     "aria-describedby": error !== undefined ? errorId : undefined,
@@ -100,42 +94,24 @@ export function RegistrationDialog({
   onOpenChange: (open: boolean) => void;
   activityName: string;
 }) {
+  const reduced = useReducedMotion();
   const [values, setValues] = useState<RegistrationValues>({ activity: activityName });
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [confirmDiscard, setConfirmDiscard] = useState(false);
-  const [received, setReceived] = useState(false);
   const [failure, setFailure] = useState<string | null>(null);
 
-  const submit = useServerFn(submitRegistration);
-  const mutation = useMutation({
-    mutationFn: (payload: RegistrationValues) => submit({ data: { values: payload } }),
-    onSuccess: (result) => {
-      switch (result.status) {
-        case "received":
-          setReceived(true);
-          break;
-        case "invalid":
-          setErrors(result.errors);
-          break;
-        case "duplicate":
-          setFailure(
-            "A registration with this name and class already exists for this activity. Message the organizers if you need to change it.",
-          );
-          break;
-        case "closed":
-          setFailure("Registration for this activity is not open right now.");
-          break;
-        default:
-          setFailure("We could not submit your registration. Your details are still here.");
-      }
-    },
-    onError: () => {
-      setFailure("We could not submit your registration. Your details are still here.");
-    },
-  });
-
-  const submitting = mutation.isPending;
-  const chosenActivity = values["activity"] ?? activityName;
+  const [saving, setSaving] = useState(false);
+  const [registrationId, setRegistrationId] = useState<string | null>(null);
+  const saved = registrationId !== null;
+  const ticket = useRef<Promise<string | null> | null>(null);
+  const trap = useRef<HTMLInputElement>(null);
+  useEffect(() => {
+    if (open) ticket.current = startRegistration().catch(() => null);
+  }, [open]);
+  const keep = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    if (confirmDiscard) keep.current?.focus();
+  }, [confirmDiscard]);
   const dirty = FIELDS.some(
     (field) => field.name !== "activity" && (values[field.name] ?? "").trim() !== "",
   );
@@ -145,8 +121,12 @@ export function RegistrationDialog({
       onOpenChange(true);
       return;
     }
-    if (submitting) return;
-    if (dirty && !received && !confirmDiscard) {
+    if (saving) return;
+    if (dirty && !saved) {
+      if (confirmDiscard) {
+        setConfirmDiscard(false);
+        return;
+      }
       setConfirmDiscard(true);
       return;
     }
@@ -171,7 +151,8 @@ export function RegistrationDialog({
     setErrors(message === null ? rest : { ...rest, [field.name]: message });
   };
 
-  const send = () => {
+  const send = async () => {
+    if (saving || saved) return;
     const found = validateRegistration(FIELDS, values);
     setErrors(found);
     const first = Object.keys(found)[0];
@@ -179,42 +160,61 @@ export function RegistrationDialog({
       document.getElementById(`reg-${first}`)?.focus();
       return;
     }
+    setSaving(true);
     setFailure(null);
-    mutation.mutate(values);
+    try {
+      const token = await ticket.current;
+      if (!token) {
+        ticket.current = startRegistration().catch(() => null);
+        throw new Error("No ticket");
+      }
+      const id = await saveRegistration(values, token, trap.current?.value ?? "");
+      if (id === null) {
+        setFailure("Registration is full. Please contact the organizers.");
+        return;
+      }
+      setRegistrationId(id);
+    } catch (error) {
+      if (error instanceof RegistrationIssue) {
+        if (error.cause === "expired") ticket.current = startRegistration().catch(() => null);
+        setFailure(error.message);
+        return;
+      }
+      setFailure(
+        "We couldn’t confirm your registration. Your answers are still here. Check your connection and try again.",
+      );
+    } finally {
+      setSaving(false);
+    }
   };
 
   const onSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    if (!submitting) send();
+    if (!confirmDiscard) void send();
   };
 
   return (
     <Modal open={open} onOpenChange={handleOpenChange} title="Activity registration" size="full">
-      {received ? (
-        <div className="py-8 text-center">
-          <Ornament className="mx-auto" />
-          <h3 className="mt-8 font-display text-4xl text-ivory sm:text-5xl">
-            Registration Received.
-          </h3>
-          <p className="mt-4 text-base text-muted-foreground">
-            Your registration for {chosenActivity} has been submitted.
+      {saved ? (
+        <div role="status">
+          <h3 className="font-display text-4xl text-ivory">Registration received</h3>
+          <div className="mt-6 border border-gold/40 bg-background/40 p-5 text-center">
+            <p className="label-caps">Registration ID</p>
+            <p className="mt-2 font-cinzel text-5xl tracking-[0.15em] text-gold select-all">
+              {registrationId}
+            </p>
+            <p className="mt-2 text-sm text-ivory">Save this ID for your records.</p>
+          </div>
+          <p className="mt-4">
+            Your activity registration has been saved. Entry passes are arranged separately with the
+            organizers.
           </p>
-          <p className="mx-auto mt-4 max-w-sm text-sm leading-relaxed text-muted-foreground">
-            {eventConfig.registration.requiresApproval
-              ? "The organizers will review it and get in touch to confirm your slot. "
-              : ""}
-            This is not an entry pass.
-          </p>
-          <button
-            type="button"
-            className="btn-legacy btn-legacy-solid mt-10"
-            onClick={() => onOpenChange(false)}
-          >
+          <button className="btn-legacy mt-6" type="button" onClick={() => onOpenChange(false)}>
             Done
           </button>
         </div>
       ) : (
-        <form noValidate onSubmit={onSubmit}>
+        <form aria-busy={saving} autoComplete="off" noValidate onSubmit={onSubmit}>
           <p className="label-caps">Activity registration</p>
           <h3 className="mt-3 font-display text-4xl text-ivory">Make Your Mark.</h3>
           <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
@@ -222,31 +222,50 @@ export function RegistrationDialog({
             from the organizers. Fields marked <span className="text-gold">*</span> are required.
           </p>
 
-          <div className="mt-8 grid gap-6">
-            {FIELDS.filter((field) => isFieldVisible(field, values)).map((field) => (
-              <Field
-                key={field.name}
-                field={field}
-                value={values[field.name] ?? ""}
-                error={errors[field.name]}
-                disabled={submitting}
-                onChange={(value) => setValue(field.name, value)}
-                onBlur={() => validateOnBlur(field)}
-              />
-            ))}
-          </div>
+          <input
+            type="text"
+            className="sr-only"
+            tabIndex={-1}
+            aria-hidden="true"
+            name="website"
+            ref={trap}
+            autoComplete="off"
+          />
+          <fieldset disabled={saving}>
+            <motion.div
+              layout={reduced ? false : "size"}
+              transition={{ duration: 0.25 }}
+              className="mt-8 grid gap-6"
+            >
+              {FIELDS.filter((field) => isFieldVisible(field, values)).map((field) => (
+                <Field
+                  key={field.name}
+                  field={field}
+                  value={values[field.name] ?? ""}
+                  error={errors[field.name]}
+                  onChange={(value) => setValue(field.name, value)}
+                  onBlur={() => validateOnBlur(field)}
+                />
+              ))}
+            </motion.div>
+          </fieldset>
 
+          <p className="mt-5 text-xs leading-5 text-muted-foreground">
+            The organizers use these details to coordinate activities and contact participants. Only
+            share group details with permission. For corrections or removal, contact the organizers.
+          </p>
           {failure !== null ? (
             <div role="alert" className="mt-6 border border-destructive/60 p-4">
               <p className="text-sm text-ivory">{failure}</p>
-              <button type="button" className="btn-legacy mt-4 min-h-11" onClick={send}>
-                Try Again
-              </button>
             </div>
           ) : null}
 
           {confirmDiscard ? (
-            <div role="alertdialog" aria-label="Discard registration" className="mt-6 border border-gold/50 p-4">
+            <div
+              role="alertdialog"
+              aria-label="Discard registration"
+              className="mt-6 border border-gold/50 p-4"
+            >
               <p className="text-sm text-ivory">
                 Close without submitting? What you have entered will be lost.
               </p>
@@ -254,6 +273,7 @@ export function RegistrationDialog({
                 <button
                   type="button"
                   className="btn-legacy min-h-11"
+                  ref={keep}
                   onClick={() => setConfirmDiscard(false)}
                 >
                   Keep Editing
@@ -267,21 +287,15 @@ export function RegistrationDialog({
                 </button>
               </div>
             </div>
-          ) : null}
-
-          <button
-            type="submit"
-            disabled={submitting}
-            className="btn-legacy btn-legacy-solid mt-8 w-full"
-          >
-            {submitting ? (
-              <>
-                <Loader2 aria-hidden="true" className="size-4 animate-spin" /> Submitting…
-              </>
-            ) : (
-              "Submit Registration"
-            )}
-          </button>
+          ) : (
+            <button
+              disabled={saving}
+              type="submit"
+              className="btn-legacy btn-legacy-solid mt-8 w-full"
+            >
+              {saving ? "Submitting…" : "Submit Registration"}
+            </button>
+          )}
         </form>
       )}
     </Modal>

@@ -7,7 +7,7 @@
  */
 @import "tailwindcss" source(none);
 @source "../src";
-@import "tw-animate-css";
+@import "tw-animate-css";@import "./motion.css";
 
 @custom-variant dark (&:is(.dark *));
 
@@ -261,10 +261,10 @@
     animation: legacy-fade-out 220ms ease both;
   }
   .legacy-panel[data-state="open"] {
-    animation: legacy-panel-in 280ms var(--ease-legacy) both;
+    animation: legacy-panel-in var(--panel-time) var(--spring) both;
   }
   .legacy-panel[data-state="closed"] {
-    animation: legacy-panel-out 220ms ease both;
+    animation: legacy-panel-out 220ms var(--release) both;
   }
   .legacy-menu-link {
     opacity: 0;
@@ -299,15 +299,15 @@
   }
   .intro-logo {
     opacity: 0;
-    animation: legacy-fade-in 500ms ease 400ms forwards;
+    animation: seal 820ms var(--ease-legacy) 100ms forwards;
   }
   .intro-sub {
     opacity: 0;
-    animation: legacy-fade-in 400ms ease 700ms forwards;
+    animation: legacy-rise 500ms var(--ease-legacy) 440ms forwards;
   }
 
   .hero-light {
-    animation: hero-light 18s ease-in-out infinite alternate;
+    animation: hero-light 2.2s ease-out both;
   }
   .hero-dust {
     position: absolute;
@@ -342,7 +342,7 @@
   to { opacity: 1; transform: translateY(0); }
 }
 @keyframes legacy-tick {
-  from { opacity: 0.35; transform: translateY(6px); }
+  from { color:var(--gold);opacity:0.5; transform: translateY(-18%); }
   to { opacity: 1; transform: translateY(0); }
 }
 @keyframes intro-texture {
@@ -390,4 +390,45 @@
 /* The floating pass shortcut steps aside while any menu, form or modal is open. */
 body[data-scroll-locked] .floating-pass {
   display: none;
+}
+
+
+/* Keep the entry pass stationary, independently of scrollable forms and event details. */
+.pass-overlay {
+  padding: max(8px, env(safe-area-inset-top)) 10px max(8px, env(safe-area-inset-bottom));
+}
+.pass-panel > button {top:0;right:0}
+.pass-body {padding: 44px clamp(14px,5vw,36px) 24px}
+.pass-ticket {padding:clamp(12px,3dvh,28px) 10px}
+.pass-body > :not(:first-child) {margin-top:clamp(10px,2dvh,20px)}
+.pass-actions .btn-legacy {padding-inline:8px;letter-spacing:.15em}
+@media (max-height:800px),(max-width:400px){
+ .pass-body {padding:42px 14px 14px}
+ .pass-ticket {padding:12px 6px}
+ .pass-ticket > :not(:first-child){margin-top:6px}
+ .pass-ticket p:last-child{line-height:1.6}
+ .pass-body > p:first-of-type {font-size:17px}
+ .pass-actions{gap:8px}
+ .pass-actions .btn-legacy{font-size:11px;min-height:44px;padding-block:8px}
+}
+@media(max-height:650px){
+ .pass-ticket svg{display:none}
+ .pass-ticket p:last-child br{display:none}
+ .pass-ticket p:last-child {word-spacing:3px;letter-spacing:.12em}
+ .pass-ticket p:nth-child(2){font-size:30px}
+ .pass-body > :not(:first-child){margin-top:8px}
+ .pass-body > p:last-child{line-height:1.4}
+}
+@media(max-height:540px) and (min-width:540px){
+ .pass-panel{max-width:760px}
+ .pass-body{display:grid;grid-template-columns: 42% 1fr;align-items:center;gap:8px 16px;padding:12px 44px 12px 12px}
+ .pass-ticket{grid-row:1 / span 5;align-self:stretch;display:grid;align-content:center}
+ .pass-body > :not(:first-child){margin-top:0}
+ .pass-body > p:first-of-type{font-size:15px}
+}
+@media (max-height: 560px) and (max-width: 539px) {
+  .pass-body > p:first-of-type { display: none; }
+  .pass-body { padding: 40px 10px 10px; }
+  .pass-ticket { padding-block: 6px; }
+  .pass-actions .btn-legacy { font-size: 10px; letter-spacing: .1em; }
 }

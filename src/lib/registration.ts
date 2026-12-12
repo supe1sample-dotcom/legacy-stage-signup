@@ -41,14 +41,3 @@ export function cleanValues(fields: FieldConfig[], values: RegistrationValues): 
   }
   return cleaned;
 }
-
-const normalise = (text: string) => text.trim().toLowerCase().replace(/\s+/g, " ");
-
-export function toActivityId(activityName: string): string {
-  return normalise(activityName).replace(/[^a-z0-9]+/g, "-");
-}
-
-/** The same person (name + class) may register once per activity. */
-export function toDedupeKey(values: RegistrationValues): string {
-  return `${normalise(values["participantName"] ?? "")}|${normalise(values["classSection"] ?? "")}`;
-}

@@ -1,4 +1,5 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { smoothWheel } from "./components/legacy/wheel";
+import { useEffect } from "react";
 import { MotionConfig } from "motion/react";
 
 import { Announcements, Closing, Community, Faq, Footer } from "@/components/legacy/Closing";
@@ -13,27 +14,37 @@ import { Schedule } from "@/components/legacy/Schedule";
 import { Story } from "@/components/legacy/Story";
 import { Venue } from "@/components/legacy/Venue";
 
-const TITLE = "LEGACY 2026 | The Final Chapter";
-const DESCRIPTION =
-  "Celebrate the final chapter of MGM School's batch 2026–27 at LEGACY 2026. Join us on 21 December at Empyrean for a farewell worth remembering.";
-
-// The home route ships no og:image, so serve-time hosting can inject the
-// project's social preview (explicit og:image or latest screenshot).
-export const Route = createFileRoute("/")({
-  head: () => ({
-    meta: [
-      { title: TITLE },
-      { name: "description", content: DESCRIPTION },
-      { property: "og:title", content: TITLE },
-      { property: "og:description", content: DESCRIPTION },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary_large_image" },
-    ],
-  }),
-  component: Index,
-});
-
-function Index() {
+export default function App() {
+  useEffect(() => {
+    const query = window.matchMedia(
+      "(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference)",
+    );
+    let dispose: (() => void) | undefined;
+    let stopWheel: (() => void) | undefined;
+    let mounted = true;
+    function refresh() {
+      dispose?.();
+      dispose = undefined;
+      stopWheel?.();
+      stopWheel = query.matches ? smoothWheel() : undefined;
+      if (query.matches)
+        import("./components/legacy/pointer")
+          .then(({ followPointer }) => {
+            if (mounted && query.matches && !dispose) dispose = followPointer();
+          })
+          .catch(() => {
+            /* Native pointer stays available. */
+          });
+    }
+    refresh();
+    query.addEventListener("change", refresh);
+    return () => {
+      mounted = false;
+      stopWheel?.();
+      query.removeEventListener("change", refresh);
+      dispose?.();
+    };
+  }, []);
   return (
     <MotionConfig reducedMotion="user">
       <PassProvider>

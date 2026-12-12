@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { eventConfig } from "@/config/event";
 import { getCountdownParts, getEventPhase } from "@/lib/countdown";
-import { cleanValues, toDedupeKey, validateRegistration } from "@/lib/registration";
+import { cleanValues, validateRegistration } from "@/lib/registration";
 
 const fields = eventConfig.registration.fields;
 const solo = {
@@ -35,12 +35,6 @@ describe("activity registration rules", () => {
   it("drops answers for hidden fields", () => {
     const cleaned = cleanValues(fields, { ...solo, teamName: "Leftover" });
     expect(cleaned).not.toHaveProperty("teamName");
-  });
-
-  it("treats the same name and class as the same person", () => {
-    expect(toDedupeKey({ participantName: " asha  RAO ", classSection: "12 b" })).toBe(
-      toDedupeKey(solo),
-    );
   });
 });
 

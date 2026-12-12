@@ -19,7 +19,7 @@ export function Modal({
   open: boolean;
   onOpenChange: (open: boolean) => void;
   title: string;
-  size?: "sheet" | "full";
+  size?: "sheet" | "full" | "pass";
   children: ReactNode;
 }) {
   return (
@@ -27,17 +27,23 @@ export function Modal({
       <Dialog.Portal>
         <Dialog.Overlay
           className={cn(
-            "legacy-overlay fixed inset-0 z-50 flex justify-center overflow-y-auto bg-background/80 backdrop-blur-sm sm:items-center sm:p-6",
-            size === "sheet" ? "items-end" : "items-start",
+            "legacy-overlay fixed inset-0 z-50 flex justify-center bg-background/80 backdrop-blur-sm sm:items-center sm:p-6",
+            size === "pass"
+              ? "pass-overlay items-center overflow-clip"
+              : size === "sheet"
+                ? "items-end overflow-y-auto"
+                : "items-start overflow-y-auto",
           )}
         >
           <Dialog.Content
             aria-describedby={undefined}
             className={cn(
               "legacy-panel relative w-full border-gold/40 bg-linear-to-b from-burgundy to-surface text-ivory shadow-(--shadow-cinematic) outline-hidden sm:border",
-              size === "sheet"
-                ? "max-h-[90dvh] overflow-y-auto border-t pb-[env(safe-area-inset-bottom)] sm:max-w-lg"
-                : "min-h-dvh pb-[env(safe-area-inset-bottom)] sm:min-h-0 sm:max-w-2xl",
+              size === "pass"
+                ? "pass-panel max-w-lg border"
+                : size === "sheet"
+                  ? "max-h-[90dvh] overflow-y-auto border-t pb-[env(safe-area-inset-bottom)] sm:max-w-lg"
+                  : "min-h-dvh pb-[env(safe-area-inset-bottom)] sm:min-h-0 sm:max-w-2xl",
             )}
           >
             <div aria-hidden="true" className="damask" />
@@ -48,7 +54,13 @@ export function Modal({
             >
               <X className="size-5" strokeWidth={1.5} />
             </Dialog.Close>
-            <div className="relative px-6 py-10 sm:px-10 sm:py-12">{children}</div>
+            <div
+              className={
+                size === "pass" ? "relative pass-body" : "relative px-6 py-10 sm:px-10 sm:py-12"
+              }
+            >
+              {children}
+            </div>
           </Dialog.Content>
         </Dialog.Overlay>
       </Dialog.Portal>

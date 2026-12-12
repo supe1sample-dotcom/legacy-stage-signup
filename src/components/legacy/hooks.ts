@@ -20,6 +20,16 @@ export function usePastHero() {
 export function useActiveSection() {
   const [active, setActive] = useState("home");
   useEffect(() => {
+    let timer = 0;
+    function settle() {
+      document.documentElement.classList.remove("is-scrolling");
+    }
+    function scrolling() {
+      document.documentElement.classList.add("is-scrolling");
+      window.clearTimeout(timer);
+      timer = window.setTimeout(settle, 160);
+    }
+    window.addEventListener("scroll", scrolling, { passive: true });
     const sections = document.querySelectorAll("section[id]");
     const observer = new IntersectionObserver(
       (entries) => {
@@ -30,7 +40,12 @@ export function useActiveSection() {
       { rootMargin: "-45% 0px -50% 0px" },
     );
     sections.forEach((section) => observer.observe(section));
-    return () => observer.disconnect();
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("scroll", scrolling);
+      window.clearTimeout(timer);
+      settle();
+    };
   }, []);
   return active;
 }

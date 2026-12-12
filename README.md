@@ -16,11 +16,19 @@ Continue developing this project in the [Lovable editor](https://lovable.dev/pro
 
 ## Development
 
-Prefer working locally? You need Node.js and npm — [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating).
+Run these commands from the directory containing package.json with Node.js 22.12+ and npm.
 
-```sh
-git clone <this-repository-url>
-cd <repository-name>
-npm i
-npm run dev
-```
+    npm install
+    npm run dev
+
+## Verification and static build
+
+    npm run typecheck
+    npm run lint
+    npm test
+    npm run build
+    npm run preview
+
+Vite writes the static site to dist/. Event details and fields live in src/config/event.ts. Set VITE_SUPABASE_URL and VITE_SUPABASE_PUBLISHABLE_KEY before building. The site uses Supabase for registrations and admin sessions. See [security and deployment](SECURITY.md).
+
+The original logo URL in src/assets/legacy-logo.jpg.asset.json needs the corresponding JPEG at that path on the static host. The archive contains only the metadata. The original typography uses Google Fonts.

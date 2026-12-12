@@ -1,4 +1,5 @@
-import { motion, useScroll, useTransform } from "motion/react";
+import { showLogoFallback } from "./primitives";
+import { motion, useReducedMotion, useInView, useScroll, useTransform } from "motion/react";
 import { useEffect, useRef, useState } from "react";
 
 import heroImage from "@/assets/hero.webp";
@@ -29,12 +30,13 @@ export function Intro() {
   if (done) return null;
 
   return (
-    <div className="intro" aria-hidden="true">
-      <div className="damask intro-texture" />
+    <div className="intro pointer-events-none" aria-hidden="true">
+      <div className="damask intro-texture" /> <div className="glint" />
       <div className="relative flex flex-col items-center gap-6">
         <Ornament className="intro-ornament" />
         <img
           src={eventConfig.logo}
+          onError={showLogoFallback}
           alt=""
           width={150}
           height={150}
@@ -52,23 +54,30 @@ export function Intro() {
 export function Hero() {
   const ref = useRef<HTMLElement>(null);
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end start"] });
+  const reduced = useReducedMotion();
+  const visible = useInView(ref);
   const backgroundY = useTransform(scrollYProgress, [0, 1], [0, 45]);
   const { openPass } = usePass();
 
   return (
     <section
       id="home"
+      data-visible={visible}
       ref={ref}
       className="relative isolate flex min-h-svh flex-col items-center justify-center overflow-hidden px-6 pt-24 pb-28 text-center"
     >
-      <motion.div aria-hidden="true" className="absolute -inset-y-12 inset-x-0 -z-10" style={{ y: backgroundY }}>
+      <motion.div
+        aria-hidden="true"
+        className="absolute -inset-y-12 inset-x-0 -z-10"
+        style={{ y: reduced ? 0 : backgroundY }}
+      >
         <img
           src={heroImage}
           alt=""
           width={1792}
           height={1008}
           fetchPriority="high"
-          className="size-full object-cover"
+          className="hero-photo size-full object-cover"
         />
       </motion.div>
       <div
@@ -105,13 +114,25 @@ export function Hero() {
       </p>
       <img
         src={eventConfig.logo}
+        onError={showLogoFallback}
         alt="Official LEGACY logo: LEGACY, The Final Chapter, 2026"
         width={150}
         height={150}
         className="mt-8 size-28 border border-gold/50 shadow-(--shadow-cinematic) sm:size-32"
       />
-      <h1 className="mt-8 font-cinzel text-[clamp(2.75rem,13vw,9rem)] leading-none font-medium tracking-[0.12em] text-ivory">
-        {eventConfig.name}
+      <h1
+        aria-label={eventConfig.name}
+        className="mt-8 font-cinzel text-[clamp(2.75rem,13vw,9rem)] leading-none font-medium tracking-[0.12em] text-ivory"
+      >
+        {Array.from(eventConfig.name, (letter, i) => (
+          <span
+            aria-hidden="true"
+            key={i}
+            style={{ animationDelay: "calc(var(--opening) + " + (120 + i * 55) + "ms)" }}
+          >
+            {letter}
+          </span>
+        ))}
       </h1>
       <p className="mt-5 font-cinzel text-sm tracking-[0.5em] text-gold uppercase sm:text-base">
         {eventConfig.subtitle}

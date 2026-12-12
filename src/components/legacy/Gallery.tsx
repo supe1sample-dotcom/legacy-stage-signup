@@ -9,6 +9,7 @@ export function Gallery() {
   const items = eventConfig.gallery;
   const [open, setOpen] = useState(false);
   const [index, setIndex] = useState(0);
+  const opener = useRef<HTMLButtonElement | null>(null);
   const touchStart = useRef<number | null>(null);
 
   const step = (delta: number) => {
@@ -48,7 +49,8 @@ export function Gallery() {
                   type="button"
                   aria-label={`Open photograph ${itemIndex + 1} of ${items.length}: ${item.alt}`}
                   className="block w-full"
-                  onClick={() => {
+                  onClick={(event) => {
+                    opener.current = event.currentTarget;
                     setIndex(itemIndex);
                     setOpen(true);
                   }}
@@ -72,6 +74,10 @@ export function Gallery() {
         <Dialog.Portal>
           <Dialog.Content
             aria-describedby={undefined}
+            onCloseAutoFocus={(event) => {
+              event.preventDefault();
+              opener.current?.focus({ preventScroll: true });
+            }}
             onKeyDown={onKeyDown}
             onTouchStart={(event) => {
               touchStart.current = event.touches[0]?.clientX ?? null;
@@ -88,12 +94,14 @@ export function Gallery() {
             <Dialog.Title className="sr-only">Photograph</Dialog.Title>
             {currentItem ? (
               <img
+                key={currentItem.src}
+                onLoad={(event) => event.currentTarget.classList.add("ready")}
                 src={currentItem.src}
                 alt={currentItem.alt}
-                className="max-h-[82dvh] max-w-full object-contain"
+                className="archive-photo max-h-[82dvh] max-w-full object-contain"
               />
             ) : null}
-            <p className="label-caps absolute top-5 left-5">
+            <p aria-live="polite" className="label-caps absolute top-5 left-5">
               {index + 1} / {items.length}
             </p>
             <Dialog.Close

@@ -39,8 +39,8 @@ function PassPanel({ open, onOpenChange }: { open: boolean; onOpenChange: (o: bo
   };
 
   return (
-    <Modal open={open} onOpenChange={onOpenChange} title="Your pass to LEGACY">
-      <div className="border border-gold/40 px-5 py-8 text-center sm:px-8">
+    <Modal size="pass" open={open} onOpenChange={onOpenChange} title="Your pass to LEGACY">
+      <div className="pass-ticket border border-gold/40 px-5 py-8 text-center sm:px-8">
         <p className="label-caps">
           {eventConfig.school} • Batch {eventConfig.batch}
         </p>
@@ -54,10 +54,8 @@ function PassPanel({ open, onOpenChange }: { open: boolean; onOpenChange: (o: bo
         <Ornament className="mx-auto mt-5" />
         <p className="mt-5 text-xs leading-7 tracking-[0.28em] text-ivory uppercase">
           {eventConfig.dayLabel}
-          <br />
-          {eventConfig.timeLabel}
-          <br />
-          {eventConfig.venue.name}
+          <br /> {eventConfig.timeLabel}
+          <br /> {eventConfig.venue.name}
         </p>
       </div>
 
@@ -89,7 +87,7 @@ function PassPanel({ open, onOpenChange }: { open: boolean; onOpenChange: (o: bo
         </dl>
       ) : null}
 
-      <div className="mt-8 grid gap-3">
+      <div className="pass-actions mt-8 grid gap-3">
         <a
           href={instagram.messageUrl}
           target="_blank"

@@ -1,4 +1,4 @@
-import { motion } from "motion/react";
+import { motion, useReducedMotion } from "motion/react";
 import type { ReactNode } from "react";
 
 import { cn } from "@/lib/utils";
@@ -15,12 +15,13 @@ export function Reveal({
   delay?: number;
   className?: string;
 }) {
+  const reduced = useReducedMotion();
   return (
     <motion.div
       className={className}
-      initial={{ opacity: 0, y: 20 }}
+      initial={reduced ? false : { opacity: 0, y: 20 }}
       whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.2 }}
+      viewport={{ once: true, amount: 0.08 }}
       transition={{ duration: 0.65, ease: EASE, delay }}
     >
       {children}
@@ -33,10 +34,11 @@ export function Reveal({
  * a fully clipped element never counts as in view, so the mask sits on the inner one.
  */
 export function ImageReveal({ children, className }: { children: ReactNode; className?: string }) {
+  const reduced = useReducedMotion();
   return (
     <motion.div
       className={cn("overflow-hidden", className)}
-      initial="masked"
+      initial={reduced ? false : "masked"}
       whileInView="shown"
       viewport={{ once: true, amount: 0.15 }}
     >
@@ -55,7 +57,11 @@ export function ImageReveal({ children, className }: { children: ReactNode; clas
 
 export function Ornament({ className }: { className?: string }) {
   return (
-    <svg
+    <motion.svg
+      initial={{ scaleX: 0.25 }}
+      whileInView={{ scaleX: 1 }}
+      viewport={{ once: true }}
+      transition={{ duration: 0.8, ease: EASE }}
       aria-hidden="true"
       viewBox="0 0 240 24"
       className={cn("h-5 w-48 text-gold", className)}
@@ -69,7 +75,7 @@ export function Ornament({ className }: { className?: string }) {
       <path d="M98 12c4-6 9-6 13 0-4 6-9 6-13 0zM142 12c-4-6-9-6-13 0 4 6 9 6 13 0z" />
       <circle cx="90" cy="12" r="1.5" fill="currentColor" stroke="none" />
       <circle cx="150" cy="12" r="1.5" fill="currentColor" stroke="none" />
-    </svg>
+    </motion.svg>
   );
 }
 
@@ -138,4 +144,9 @@ export function Section({
       <div className="mx-auto w-full max-w-6xl">{children}</div>
     </section>
   );
+}
+
+export function showLogoFallback(event: React.SyntheticEvent<HTMLImageElement>) {
+  const logo = event.currentTarget;
+  if (logo.getAttribute("src") !== "/favicon.png") logo.src = "/favicon.png";
 }

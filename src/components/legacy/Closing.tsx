@@ -1,3 +1,5 @@
+import { Instagram } from "lucide-react";
+import { showLogoFallback } from "./primitives";
 import * as Accordion from "@radix-ui/react-accordion";
 import { ArrowUp, Plus } from "lucide-react";
 
@@ -57,6 +59,7 @@ export function Community() {
         <Reveal delay={0.1}>
           <img
             src={eventConfig.logo}
+            onError={showLogoFallback}
             alt="LEGACY logo"
             width={150}
             height={150}
@@ -111,7 +114,11 @@ export function Faq() {
         <Reveal delay={0.1}>
           <Accordion.Root type="single" collapsible className="mt-12 border-t border-border">
             {eventConfig.faqs.map((faq) => (
-              <Accordion.Item key={faq.question} value={faq.question} className="border-b border-border">
+              <Accordion.Item
+                key={faq.question}
+                value={faq.question}
+                className="border-b border-border"
+              >
                 <Accordion.Header>
                   <Accordion.Trigger className="group flex min-h-16 w-full items-center justify-between gap-6 py-4 text-left font-display text-2xl text-ivory transition-colors duration-200 hover:text-gold">
                     {faq.question}
@@ -202,6 +209,7 @@ export function Footer() {
         <div className="flex items-start gap-5">
           <img
             src={eventConfig.logo}
+            onError={showLogoFallback}
             alt="LEGACY logo"
             width={64}
             height={64}
@@ -239,9 +247,10 @@ export function Footer() {
             href={instagram.profileUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="mt-4 inline-flex min-h-11 items-center text-sm text-ivory underline-offset-4 hover:underline"
+            aria-label={"Instagram " + instagram.handle}
+            className="mt-4 inline-flex size-11 items-center justify-center rounded-full border border-gold/40 text-gold transition-colors hover:border-gold hover:bg-burgundy"
           >
-            Instagram {instagram.handle}
+            <Instagram aria-hidden="true" size={23} strokeWidth={1.6} />
           </a>
           <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
             For passes and questions, message the organizers on Instagram.

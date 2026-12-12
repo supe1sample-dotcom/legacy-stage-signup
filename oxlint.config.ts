@@ -4,7 +4,7 @@ type Rules = NonNullable<OxlintConfig["rules"]>;
 
 /**
  * Rules from Oxlint's correctness and suspicious sets that are off or relaxed, because they
- * report valid React and TanStack Start code.
+ * report valid React code.
  */
 const OFF_OR_RELAXED: Rules = {
   // The JSX transform imports React itself.
@@ -39,7 +39,7 @@ const OFF_OR_RELAXED: Rules = {
   "no-unused-vars": ["error", { ignoreRestSiblings: true }],
   // A callback parameter may reuse an outer name, as `error` does in `onError: (error) =>`.
   "no-shadow": "off",
-  // TanStack Router and libraries use names such as `__root` and `_id`.
+  // Libraries use names such as `__root` and `_id`.
   "no-underscore-dangle": "off",
   // Style imports and test setup are imported for their side effects.
   "import/no-unassigned-import": "off",
@@ -103,7 +103,7 @@ const ALSO_ON: Rules = {
         {
           name: "server-only",
           message:
-            "TanStack Start does not use the Next.js `server-only` package. Rename the module to `*.server.ts` or mark it with `@tanstack/react-start/server-only`.",
+            "Keep server-only modules out of the browser.",
         },
       ],
     },
@@ -124,27 +124,6 @@ const OFF_FOR_SHADCN_UI = [
   "typescript/restrict-template-expressions",
 ];
 
-/**
- * Rules turned off per file, for three starter files and the two sign-in helpers Lovable can
- * add. Remove a rule once its file meets it.
- */
-const OFF_FOR_FILES = {
-  "src/lib/error-capture.ts": [
-    "typescript/no-unnecessary-type-assertion",
-    "typescript/no-unsafe-type-assertion",
-  ],
-  "src/routes/__root.tsx": ["typescript/no-floating-promises"],
-  "src/server.ts": ["typescript/no-unsafe-type-assertion"],
-  "src/lib/identity-jwt.ts": [
-    "typescript/no-unnecessary-type-assertion",
-    "typescript/no-unsafe-type-assertion",
-  ],
-  "src/lib/auth.server.ts": [
-    "typescript/no-unnecessary-type-assertion",
-    "typescript/no-unsafe-type-assertion",
-  ],
-};
-
 function off(rules: ReadonlyArray<string>): Rules {
   return Object.fromEntries(rules.map((rule) => [rule, "off"]));
 }
@@ -160,7 +139,6 @@ export default {
     ".output/**",
     ".vinxi/**",
     ".oj-cache/**",
-    "src/routeTree.gen.ts",
     // Agent tooling folders are not app source.
     ".agent/**",
     ".agents/**",
@@ -177,21 +155,6 @@ export default {
     ".workspace/**",
     // Lovable keeps project settings here.
     ".lovable/**",
-    // Lovable Cloud, Lovable Auth, Lovable Emails and the AI Gateway CLI rewrite these files,
-    // so edits do not last.
-    "src/integrations/supabase/**",
-    "src/integrations/lovable/**",
-    "src/integrations/lovable-client.ts",
-    "src/integrations/lovable.server.ts",
-    "src/routes/lovable/email/**",
-    "src/routes/email/unsubscribe.ts",
-    "src/lib/email-templates/**",
-    "src/generated/ai-gateway/models.d.ts",
-    "src/generated/ai-gateway/models.d.cts",
-    // The database tool keeps `drizzle/schema.ts` as a placeholder next to the SQL migrations.
-    "drizzle/**",
-    // Edge functions run on Deno, with types this project's `tsconfig.json` does not load.
-    "supabase/functions/**",
     // Companion apps are separate packages.
     "expo/**",
     "mobile/**",
@@ -205,9 +168,5 @@ export default {
   },
   overrides: [
     { files: ["src/components/ui/**"], rules: off(OFF_FOR_SHADCN_UI) },
-    ...Object.entries(OFF_FOR_FILES).map(([file, rules]) => ({
-      files: [file],
-      rules: off(rules),
-    })),
   ],
 } satisfies OxlintConfig;

@@ -1,10 +1,13 @@
-import { useState } from "react";
+import { motion } from "motion/react";
+import { lazy, Suspense, useState } from "react";
 
 import { eventConfig, type Activity, type RegistrationStatus } from "@/config/event";
 import { cn } from "@/lib/utils";
 import { Modal } from "./Modal";
 import { Arrow, Ornament, Reveal, Section, SectionHeading } from "./primitives";
-import { RegistrationDialog } from "./RegistrationDialog";
+const RegistrationDialog = lazy(async () => ({
+  default: (await import("./RegistrationDialog")).RegistrationDialog,
+}));
 
 const STATUS_LABEL: Record<RegistrationStatus, string> = {
   "opening-soon": "Opening Soon",
@@ -75,12 +78,18 @@ export function Events() {
                   aria-pressed={filter === f.id}
                   onClick={() => setFilter(f.id)}
                   className={cn(
-                    "min-h-11 border px-4 text-[0.68rem] tracking-[0.2em] uppercase transition-colors duration-200",
+                    "relative min-h-11 border px-4 text-[0.68rem] tracking-[0.2em] uppercase transition-colors duration-200",
                     filter === f.id
                       ? "border-gold bg-burgundy text-ivory"
                       : "border-border text-muted-foreground hover:border-gold/60 hover:text-ivory",
                   )}
                 >
+                  {filter === f.id && (
+                    <motion.span
+                      layoutId="filter-line"
+                      className="absolute bottom-0 inset-x-2 h-px bg-gold"
+                    />
+                  )}
                   {f.label}
                 </button>
               ))}
@@ -89,8 +98,12 @@ export function Events() {
 
           <ul className="mt-10 grid gap-6 md:grid-cols-2">
             {visible.map((activity, index) => (
-              <li key={activity.id}>
-                <Reveal delay={index * 0.08}>
+              <motion.li
+                layout="position"
+                transition={{ type: "spring", duration: 0.38, bounce: 0.08 }}
+                key={activity.id}
+              >
+                <Reveal className="h-full" delay={(index % 2) * 0.08}>
                   <article className="group relative flex h-full flex-col overflow-hidden border border-gold/25 bg-linear-to-br from-burgundy/70 to-surface p-7 transition-colors duration-300 hover:border-gold sm:p-9">
                     <div aria-hidden="true" className="damask" />
                     {activity.image !== null ? (
@@ -112,7 +125,7 @@ export function Events() {
                       <p className="mt-4 flex-1 text-sm leading-7 text-muted-foreground">
                         {activity.description}
                       </p>
-                      <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+                      <div className="mt-8 flex flex-col gap-3 lg:flex-row">
                         <button
                           type="button"
                           className="btn-legacy"
@@ -121,7 +134,8 @@ export function Events() {
                             setDetailsOpen(true);
                           }}
                         >
-                          View Details <span className="sr-only">for {activity.name}</span> <Arrow />
+                          View Details <span className="sr-only">for {activity.name}</span>{" "}
+                          <Arrow />
                         </button>
                         {activity.registration === "open" ? (
                           <button
@@ -136,7 +150,7 @@ export function Events() {
                     </div>
                   </article>
                 </Reveal>
-              </li>
+              </motion.li>
             ))}
           </ul>
         </>
@@ -177,12 +191,22 @@ export function Events() {
         ) : null}
       </Modal>
 
-      <RegistrationDialog
-        key={registration.key}
-        open={registration.open}
-        onOpenChange={(open) => setRegistration((prev) => ({ ...prev, open }))}
-        activityName={registration.activity}
-      />
+      {registration.key > 0 && (
+        <Suspense
+          fallback={
+            <span role="status" className="fixed bottom-5 left-5 z-50 bg-background text-gold p-3">
+              Opening registration…
+            </span>
+          }
+        >
+          <RegistrationDialog
+            key={registration.key}
+            open={registration.open}
+            onOpenChange={(open) => setRegistration((prev) => ({ ...prev, open }))}
+            activityName={registration.activity}
+          />
+        </Suspense>
+      )}
     </Section>
   );
 }

@@ -1,0 +1,391 @@
+:root {
+  --opening: 950ms;
+  --press: 110ms;
+  --hover: 240ms;
+  --panel-time: 380ms;
+  --reveal: 720ms;
+  --step: 45ms;
+  --spring: cubic-bezier(0.18, 1.19, 0.32, 1);
+  --release: cubic-bezier(0.5, -0.06, 0.8, 0.35);
+  --lift-distance: 16px;
+  --glow: color-mix(in oklab, var(--gold) 22%, transparent);
+}
+html[data-intro-seen] {
+  --opening: 0ms;
+}
+@keyframes seal {
+  from {
+    clip-path: inset(46% 0);
+    scale: 0.92;
+  }
+  to {
+    opacity: 1;
+    clip-path: inset(0);
+    scale: 1;
+  }
+}
+@keyframes sweep {
+  from {
+    scale: 0 1;
+    opacity: 0;
+  }
+  45% {
+    opacity: 1;
+  }
+  to {
+    scale: 1 1;
+    opacity: 0;
+  }
+}
+.glint {
+  position: absolute;
+  width: min(80vw, 640px);
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--gold), transparent);
+  box-shadow: 0 0 32px var(--gold);
+  animation: sweep 1.35s both;
+}
+.intro {
+  background-image: radial-gradient(ellipse at center, var(--burgundy), transparent 62%);
+}
+.intro:before {
+  content: "";
+  position: absolute;
+  inset: 20%;
+  background:
+    radial-gradient(circle at 20% 45%, var(--gold) 1px, transparent 2px) 0 0 / 113px 157px,
+    radial-gradient(circle at 82% 20%, var(--gold) 1px, transparent 2px) 0 0 / 181px 127px;
+  animation: hero-dust 3s both;
+}
+body:has(:focus-visible) .intro,
+body[data-scroll-locked] .intro {
+  display: none;
+}
+@keyframes panorama {
+  from {
+    opacity: 0.15;
+    transform: scale(1.11);
+    clip-path: inset(0 12%);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+    clip-path: inset(0);
+  }
+}
+.hero-photo {
+  animation: panorama 1.45s var(--ease-legacy) var(--opening) backwards;
+  scale: 1.025;
+  transition: translate 0.65s ease-out;
+}
+@keyframes letter {
+  from {
+    opacity: 0;
+    transform: translateY(0.48em);
+    clip-path: inset(0 0 100%);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+    clip-path: inset(-15%);
+  }
+}
+#home h1 span {
+  display: inline-block;
+  animation: letter 0.88s var(--ease-legacy) backwards;
+}
+#home > p,
+#home > img,
+#home > div:has(.btn-legacy) {
+  animation: arrive var(--reveal) var(--ease-legacy) var(--opening) backwards;
+}
+#home h1 ~ p {
+  animation-delay: calc(var(--opening) + 320ms);
+}
+#home > div:has(.btn-legacy) {
+  animation-delay: calc(var(--opening) + 460ms);
+}
+#home:focus-within > *,
+#home:focus-within h1 span {
+  animation: none;
+}
+#home[data-visible="false"] :is(.hero-light, .hero-dust, .scroll-cue) {
+  animation-play-state: paused;
+}
+@keyframes arrive {
+  from {
+    opacity: 0;
+    translate: 0 var(--lift-distance);
+  }
+}
+@keyframes slide {
+  from {
+    opacity: 0;
+    translate: var(--lift-distance) 0;
+  }
+}
+@keyframes extend {
+  from {
+    scale: 0 1;
+  }
+}
+@keyframes drift {
+  from {
+    translate: 0 -4%;
+  }
+  to {
+    translate: 0 4%;
+  }
+}
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    main section:not(#home):before {
+      content: "";
+      position: absolute;
+      inset: 0 6% auto;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--gold), transparent);
+      opacity: 0.55;
+      animation: extend linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 35%;
+    }
+    #experience article > div:last-child {
+      animation: slide linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 27%;
+    }
+    @media (pointer: fine) {
+      #events article img,
+      #experience article img {
+        scale: 1.09;
+        animation: drift linear both;
+        animation-timeline: view();
+      }
+      #events article img {
+        clip-path: inset(5%);
+      }
+    }
+  }
+}
+@media (hover: hover) and (pointer: fine) {
+  #events article {
+    transition:
+      transform var(--hover),
+      border-color var(--hover),
+      box-shadow var(--hover),
+      translate var(--hover);
+  }
+  #events article:hover {
+    transform: var(--tilt);
+    translate: 0 -4px;
+    box-shadow: var(--shadow-cinematic);
+  }
+  #events article:after,
+  .btn-legacy-solid:after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: radial-gradient(ellipse at var(--spot, 50% 50%), var(--glow), transparent 65%);
+    opacity: 0;
+    transition: opacity var(--hover);
+  }
+  #events article:hover:after,
+  .btn-legacy-solid:hover:after {
+    opacity: 0.7;
+  }
+  .btn-legacy-solid {
+    position: relative;
+    translate: var(--lift, 0 0);
+    --glow: var(--gold);
+  }
+  .btn-legacy {
+    background-image: linear-gradient(110deg, transparent 35%, var(--glow), transparent 65%);
+    background-size: 320% 100%;
+    background-position: 100%;
+  }
+  .btn-legacy:hover {
+    background-position: 0;
+  }
+  button:hover svg,
+  a:hover svg {
+    scale: 1.1;
+    color: var(--ivory);
+  }
+}
+button,
+a,
+summary {
+  touch-action: manipulation;
+  cursor: pointer;
+}
+button svg,
+a svg {
+  transition:
+    scale var(--hover),
+    color var(--hover);
+}
+.btn-legacy {
+  transition:
+    background-position 0.65s,
+    background-color var(--hover),
+    box-shadow var(--hover),
+    border-color var(--hover),
+    color var(--hover),
+    translate var(--hover),
+    transform 0.32s var(--spring),
+    opacity var(--hover);
+}
+.btn-legacy:active {
+  transition-duration: var(--press);
+}
+:is(button, a, summary):not(.btn-legacy):not(:where(#faq button)):active {
+  scale: 0.97;
+  color: var(--gold);
+}
+.menu-icon {
+  display: grid;
+  gap: 5px;
+  width: 22px;
+}
+.menu-icon i {
+  height: 1px;
+  background: currentColor;
+  transition:
+    transform var(--hover),
+    opacity var(--hover);
+}
+[data-state="open"] > .menu-icon i:first-child,
+.legacy-overlay[data-state="open"] .menu-icon i:first-child {
+  transform: translateY(6px) rotate(45deg);
+}
+[data-state="open"] > .menu-icon i:last-child,
+.legacy-overlay[data-state="open"] .menu-icon i:last-child {
+  transform: translateY(-6px) rotate(-45deg);
+}
+[data-state="open"] > .menu-icon i:nth-child(2),
+.legacy-overlay[data-state="open"] .menu-icon i:nth-child(2) {
+  opacity: 0;
+}
+.legacy-overlay[data-state="open"] .menu-icon {
+  animation: unfold var(--panel-time) var(--spring);
+}
+@keyframes unfold {
+  from {
+    rotate: -65deg;
+    scale: 0.8;
+  }
+}
+.legacy-overlay {
+  overscroll-behavior: contain;
+}
+.legacy-panel {
+  margin-block: auto;
+}
+.legacy-panel form > .grid > div,
+[role="alert"],
+[role="alertdialog"] {
+  animation: arrive 0.32s var(--ease-legacy) backwards;
+}
+.legacy-panel form > .grid > div:nth-child(2) {
+  animation-delay: var(--step);
+}
+.legacy-panel form > .grid > div:nth-child(n + 3) {
+  animation-delay: calc(2 * var(--step));
+}
+.field-legacy {
+  transition:
+    border-color var(--hover),
+    box-shadow var(--hover);
+}
+.field-legacy:focus {
+  box-shadow: 0 0 0 4px var(--glow);
+}
+.archive-photo {
+  opacity: 0;
+}
+.archive-photo.ready {
+  opacity: 1;
+  animation: panorama 0.48s var(--ease-legacy);
+}
+[role="dialog"] > button:hover {
+  border-color: var(--gold);
+  background-color: var(--glow);
+}
+@media (pointer: coarse) {
+  :root {
+    --lift-distance: 8px;
+    --reveal: 480ms;
+  }
+  .hero-dust:nth-child(even) {
+    display: none;
+  }
+  .hero-photo {
+    animation-name: legacy-fade-in;
+  }
+  #home > div:first-child {
+    transform: none !important;
+  }
+  .legacy-overlay {
+    backdrop-filter: none;
+  }
+}
+@media (max-width: 639px) {
+  .legacy-panel {
+    margin-block: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+  #events article:hover,
+  .btn-legacy:active,
+  .btn-legacy:hover .arrow {
+    transform: none !important;
+    translate: none;
+  }
+  a:active,
+  button:active,
+  summary:active,
+  img,
+  button svg,
+  a svg {
+    scale: 1 !important;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    [role="timer"] > span {
+      transform-origin: top;
+      animation: rule-in linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 32%;
+    }
+  }
+}
+@keyframes rule-in {
+  from {
+    scale: 1 0;
+    opacity: 0.25;
+  }
+}
+
+/* Avoid resampling the page behind fixed controls on every scroll frame. */
+.is-scrolling header[class],
+.is-scrolling .floating-pass {
+  transition-property: background-color, border-color, opacity;
+  backdrop-filter: none;
+  background-color: color-mix(in oklab, var(--background) 94%, transparent);
+}
+.is-scrolling header.border-transparent {
+  background-color: transparent;
+}
+#home .hero-dust:nth-child(even) {
+  display: none;
+}

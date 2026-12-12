@@ -1,10 +1,11 @@
-import { motion, useScroll } from "motion/react";
+import { motion, useReducedMotion, useScroll } from "motion/react";
 import { useRef } from "react";
 
 import { eventConfig } from "@/config/event";
 import { EASE, Reveal, Section, SectionHeading } from "./primitives";
 
 export function Schedule() {
+  const reduced = useReducedMotion();
   const ref = useRef<HTMLOListElement>(null);
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start 80%", "end 55%"] });
   const { schedule } = eventConfig;
@@ -18,13 +19,13 @@ export function Schedule() {
         <motion.span
           aria-hidden="true"
           className="absolute top-0 bottom-0 left-2 w-px origin-top bg-gold"
-          style={{ scaleY: scrollYProgress }}
+          style={{ scaleY: reduced ? 1 : scrollYProgress }}
         />
         {schedule.map((entry) => (
           <motion.li
             key={`${entry.time}-${entry.title}`}
             className="relative pb-12"
-            initial={{ opacity: 0.35, y: 16 }}
+            initial={reduced ? false : { opacity: 0.35, y: 16 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, amount: 0.6 }}
             transition={{ duration: 0.6, ease: EASE }}

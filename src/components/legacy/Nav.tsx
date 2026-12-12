@@ -1,5 +1,14 @@
+import { showLogoFallback } from "./primitives";
 import * as Dialog from "@radix-ui/react-dialog";
-import { Menu, X } from "lucide-react";
+function MenuIcon() {
+  return (
+    <span aria-hidden="true" className="menu-icon">
+      <i />
+      <i />
+      <i />
+    </span>
+  );
+}
 import { motion, useScroll } from "motion/react";
 import { useState } from "react";
 
@@ -29,14 +38,14 @@ export function Nav() {
     setMenuOpen(false);
     // Wait for the menu to release the page scroll before moving.
     window.setTimeout(() => {
-      document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
+      document.getElementById(id)?.scrollIntoView({ behavior: "auto" });
     }, 60);
   };
 
   return (
     <header
       className={cn(
-        "fixed inset-x-0 top-0 z-40 border-b pt-[env(safe-area-inset-top)] transition-colors duration-500",
+        "fixed inset-x-0 top-0 z-40 border-b pt-[env(safe-area-inset-top)] transition-[background-color,border-color,backdrop-filter] duration-300",
         scrolled ? "border-gold/30 bg-background/80 backdrop-blur-md" : "border-transparent",
       )}
     >
@@ -47,10 +56,11 @@ export function Nav() {
         <a href="#home" aria-label="LEGACY, back to top" className="flex items-center gap-3">
           <img
             src={eventConfig.logo}
+            onError={showLogoFallback}
             alt="LEGACY logo"
             width={40}
             height={40}
-            className="size-10 border border-gold/40"
+            className="size-10 rounded-full border border-gold/40 object-cover"
           />
         </a>
 
@@ -64,7 +74,7 @@ export function Nav() {
                   "relative py-2 text-[0.7rem] tracking-[0.26em] uppercase transition-colors duration-200 after:absolute after:inset-x-0 after:-bottom-0.5 after:h-px after:origin-left after:bg-gold after:transition-transform after:duration-300",
                   active === section.id
                     ? "text-gold after:scale-x-100"
-                    : "text-ivory/80 after:scale-x-0 hover:text-ivory",
+                    : "text-ivory/80 after:scale-x-0 hover:after:scale-x-100 hover:text-ivory",
                 )}
               >
                 {section.label}
@@ -86,7 +96,7 @@ export function Nav() {
               aria-label="Open menu"
               className="grid size-11 place-items-center text-gold md:hidden"
             >
-              <Menu className="size-6" strokeWidth={1.25} />
+              <MenuIcon />
             </Dialog.Trigger>
             <Dialog.Portal>
               <Dialog.Content
@@ -98,16 +108,17 @@ export function Nav() {
                 <div className="relative flex h-16 items-center justify-between">
                   <img
                     src={eventConfig.logo}
+                    onError={showLogoFallback}
                     alt=""
                     width={40}
                     height={40}
-                    className="size-10 border border-gold/40"
+                    className="size-10 rounded-full border border-gold/40 object-cover"
                   />
                   <Dialog.Close
                     aria-label="Close menu"
                     className="grid size-11 place-items-center text-gold"
                   >
-                    <X className="size-6" strokeWidth={1.25} />
+                    <MenuIcon />
                   </Dialog.Close>
                 </div>
                 <ul className="relative mt-10 flex flex-1 flex-col gap-5">
@@ -115,7 +126,7 @@ export function Nav() {
                     <li
                       key={section.id}
                       className="legacy-menu-link"
-                      style={{ animationDelay: `${120 + index * 80}ms` }}
+                      style={{ animationDelay: `${55 + index * 45}ms` }}
                     >
                       <a
                         href={`#${section.id}`}
