@@ -45,3 +45,9 @@ Common findings:
   handler.
 - Component defined inside a component: move it to module level.
 - File over 600 lines: move a component, hook or helper into its own file.
+
+## Project structure
+
+- All event content (dates, venue, activities, form fields, FAQs, gallery, announcements) lives in `src/config/event.ts`; sections read from it and hide what is empty. Why: organizers change details often and nothing may be invented in components.
+- Registration validation lives in `src/lib/registration.ts` and is shared by the form and the server function. Why: the server must enforce the same rules as the form.
+- Registrations are written by `src/lib/registration.functions.ts` with the publishable key; the table allows insert only. Why: records must never be publicly readable.

@@ -70,78 +70,61 @@
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-ring: var(--sidebar-ring);
+  --color-surface: var(--surface);
+  --color-burgundy: var(--burgundy);
+  --color-wine: var(--wine);
+  --color-gold: var(--gold);
+  --color-ivory: var(--ivory);
+  --font-display: "Cormorant Garamond", "Cormorant", Georgia, serif;
+  --font-cinzel: "Cinzel", "Cormorant Garamond", Georgia, serif;
+  --font-sans: "Manrope", ui-sans-serif, system-ui, sans-serif;
 }
 
+/* LEGACY: one dark royal-vintage theme. There is no light mode. */
 :root {
-  --radius: 0.625rem;
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.129 0.042 264.695);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.129 0.042 264.695);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.129 0.042 264.695);
-  --primary: oklch(0.208 0.042 265.755);
-  --primary-foreground: oklch(0.984 0.003 247.858);
-  --secondary: oklch(0.968 0.007 247.896);
-  --secondary-foreground: oklch(0.208 0.042 265.755);
-  --muted: oklch(0.968 0.007 247.896);
-  --muted-foreground: oklch(0.554 0.046 257.417);
-  --accent: oklch(0.968 0.007 247.896);
-  --accent-foreground: oklch(0.208 0.042 265.755);
-  --destructive: oklch(0.577 0.245 27.325);
-  --destructive-foreground: oklch(0.984 0.003 247.858);
-  --border: oklch(0.929 0.013 255.508);
-  --input: oklch(0.929 0.013 255.508);
-  --ring: oklch(0.704 0.04 256.788);
-  --chart-1: oklch(0.646 0.222 41.116);
-  --chart-2: oklch(0.6 0.118 184.704);
-  --chart-3: oklch(0.398 0.07 227.392);
-  --chart-4: oklch(0.828 0.189 84.429);
-  --chart-5: oklch(0.769 0.188 70.08);
-  --sidebar: oklch(0.984 0.003 247.858);
-  --sidebar-foreground: oklch(0.129 0.042 264.695);
-  --sidebar-primary: oklch(0.208 0.042 265.755);
-  --sidebar-primary-foreground: oklch(0.984 0.003 247.858);
-  --sidebar-accent: oklch(0.968 0.007 247.896);
-  --sidebar-accent-foreground: oklch(0.208 0.042 265.755);
-  --sidebar-border: oklch(0.929 0.013 255.508);
-  --sidebar-ring: oklch(0.704 0.04 256.788);
-}
-
-.dark {
   color-scheme: dark;
-  --background: oklch(0.129 0.042 264.695);
-  --foreground: oklch(0.984 0.003 247.858);
-  --card: oklch(0.208 0.042 265.755);
-  --card-foreground: oklch(0.984 0.003 247.858);
-  --popover: oklch(0.208 0.042 265.755);
-  --popover-foreground: oklch(0.984 0.003 247.858);
-  --primary: oklch(0.929 0.013 255.508);
-  --primary-foreground: oklch(0.208 0.042 265.755);
-  --secondary: oklch(0.279 0.041 260.031);
-  --secondary-foreground: oklch(0.984 0.003 247.858);
-  --muted: oklch(0.279 0.041 260.031);
-  --muted-foreground: oklch(0.704 0.04 256.788);
-  --accent: oklch(0.279 0.041 260.031);
-  --accent-foreground: oklch(0.984 0.003 247.858);
-  --destructive: oklch(0.704 0.191 22.216);
-  --destructive-foreground: oklch(0.984 0.003 247.858);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.551 0.027 264.364);
-  --chart-1: oklch(0.488 0.243 264.376);
-  --chart-2: oklch(0.696 0.17 162.48);
-  --chart-3: oklch(0.769 0.188 70.08);
-  --chart-4: oklch(0.627 0.265 303.9);
-  --chart-5: oklch(0.645 0.246 16.439);
-  --sidebar: oklch(0.208 0.042 265.755);
-  --sidebar-foreground: oklch(0.984 0.003 247.858);
-  --sidebar-primary: oklch(0.488 0.243 264.376);
-  --sidebar-primary-foreground: oklch(0.984 0.003 247.858);
-  --sidebar-accent: oklch(0.279 0.041 260.031);
-  --sidebar-accent-foreground: oklch(0.984 0.003 247.858);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.551 0.027 264.364);
+  --radius: 0.125rem;
+  --background: oklch(0.135 0.012 350);
+  --surface: oklch(0.175 0.03 12);
+  --burgundy: oklch(0.255 0.07 12);
+  --wine: oklch(0.41 0.1 12);
+  --gold: oklch(0.725 0.058 70);
+  --ivory: oklch(0.925 0.028 82);
+  --foreground: var(--ivory);
+  --card: var(--surface);
+  --card-foreground: var(--ivory);
+  --popover: var(--surface);
+  --popover-foreground: var(--ivory);
+  --primary: var(--gold);
+  --primary-foreground: var(--background);
+  --secondary: var(--burgundy);
+  --secondary-foreground: var(--ivory);
+  --muted: var(--surface);
+  --muted-foreground: oklch(0.69 0.015 45);
+  --accent: var(--burgundy);
+  --accent-foreground: var(--ivory);
+  --destructive: oklch(0.7 0.16 25);
+  --destructive-foreground: var(--background);
+  --border: color-mix(in oklab, var(--gold) 22%, transparent);
+  --input: color-mix(in oklab, var(--gold) 32%, transparent);
+  --ring: var(--gold);
+  --chart-1: var(--gold);
+  --chart-2: var(--wine);
+  --chart-3: var(--burgundy);
+  --chart-4: var(--ivory);
+  --chart-5: var(--muted-foreground);
+  --sidebar: var(--surface);
+  --sidebar-foreground: var(--ivory);
+  --sidebar-primary: var(--gold);
+  --sidebar-primary-foreground: var(--background);
+  --sidebar-accent: var(--burgundy);
+  --sidebar-accent-foreground: var(--ivory);
+  --sidebar-border: var(--border);
+  --sidebar-ring: var(--gold);
+
+  --ease-legacy: cubic-bezier(0.22, 1, 0.36, 1);
+  --shadow-cinematic: 0 40px 80px -30px oklch(0 0 0 / 0.8);
+  --damask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='108' viewBox='0 0 72 108'%3E%3Cg fill='none' stroke='%23752D3A' stroke-width='1'%3E%3Cpath d='M36 4c14 16 22 30 22 50S50 88 36 104C22 88 14 74 14 54S22 20 36 4z'/%3E%3Cpath d='M36 26c6 8 10 17 10 28s-4 20-10 28c-6-8-10-17-10-28s4-20 10-28z'/%3E%3Cpath d='M0-50c14 16 22 30 22 50M72-50C58-34 50-20 50 0M0 58c14 16 22 30 22 50M72 58c-14 16-22 30-22 50'/%3E%3Ccircle cx='36' cy='54' r='2.5'/%3E%3Ccircle cx='0' cy='54' r='2'/%3E%3Ccircle cx='72' cy='54' r='2'/%3E%3C/g%3E%3C/svg%3E");
 }
 
 @layer base {
@@ -149,8 +132,262 @@
     border-color: var(--color-border);
   }
 
+  html {
+    scroll-behavior: smooth;
+    background-color: var(--color-background);
+  }
+
   body {
     background-color: var(--color-background);
     color: var(--color-foreground);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    overflow-x: clip;
   }
+
+  section[id] {
+    scroll-margin-top: 4.5rem;
+  }
+
+  :where(a, button, summary, input, select, textarea):focus-visible {
+    outline: 2px solid var(--gold);
+    outline-offset: 3px;
+  }
+
+  ::selection {
+    background: var(--wine);
+    color: var(--ivory);
+  }
+}
+
+@layer components {
+  .label-caps {
+    font-family: var(--font-sans);
+    font-size: 0.6875rem;
+    font-weight: 500;
+    letter-spacing: 0.32em;
+    text-transform: uppercase;
+    color: var(--gold);
+  }
+
+  .damask {
+    position: absolute;
+    inset: 0;
+    background-image: var(--damask);
+    opacity: 0.16;
+    pointer-events: none;
+  }
+
+  .btn-legacy {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem;
+    min-height: 48px;
+    padding: 0.75rem 1.75rem;
+    border: 1px solid color-mix(in oklab, var(--gold) 55%, transparent);
+    background-color: color-mix(in oklab, var(--background) 45%, transparent);
+    color: var(--ivory);
+    font-family: var(--font-sans);
+    font-size: 0.72rem;
+    font-weight: 500;
+    letter-spacing: 0.24em;
+    text-transform: uppercase;
+    text-align: center;
+    cursor: pointer;
+    transition:
+      border-color 200ms ease,
+      background-color 200ms ease,
+      color 200ms ease,
+      box-shadow 200ms ease,
+      transform 150ms ease;
+  }
+  .btn-legacy .arrow {
+    display: inline-block;
+    transition: transform 200ms ease;
+  }
+  .btn-legacy:hover:not(:disabled) {
+    border-color: var(--gold);
+    background-color: color-mix(in oklab, var(--burgundy) 70%, transparent);
+    box-shadow: 0 0 28px -10px color-mix(in oklab, var(--gold) 70%, transparent);
+  }
+  .btn-legacy:hover:not(:disabled) .arrow {
+    transform: translateX(4px);
+  }
+  .btn-legacy:active:not(:disabled) {
+    transform: scale(0.97);
+  }
+  .btn-legacy:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+  .btn-legacy-solid {
+    background-color: var(--gold);
+    border-color: var(--gold);
+    color: var(--background);
+  }
+  .btn-legacy-solid:hover:not(:disabled) {
+    background-color: var(--ivory);
+    border-color: var(--ivory);
+    color: var(--background);
+  }
+
+  .field-legacy {
+    width: 100%;
+    min-height: 48px;
+    padding: 0.75rem 0.875rem;
+    border: 1px solid var(--input);
+    background-color: color-mix(in oklab, var(--background) 70%, transparent);
+    color: var(--ivory);
+    font-size: 1rem;
+    transition: border-color 200ms ease;
+  }
+  .field-legacy:hover,
+  .field-legacy:focus {
+    border-color: var(--gold);
+  }
+  .field-legacy[aria-invalid="true"] {
+    border-color: var(--destructive);
+  }
+  .field-legacy::placeholder {
+    color: color-mix(in oklab, var(--muted-foreground) 70%, transparent);
+  }
+
+  /* Modals: overlay fades, panel scales 0.97 -> 1 and rises 12px. */
+  .legacy-overlay[data-state="open"] {
+    animation: legacy-fade-in 260ms ease both;
+  }
+  .legacy-overlay[data-state="closed"] {
+    animation: legacy-fade-out 220ms ease both;
+  }
+  .legacy-panel[data-state="open"] {
+    animation: legacy-panel-in 280ms var(--ease-legacy) both;
+  }
+  .legacy-panel[data-state="closed"] {
+    animation: legacy-panel-out 220ms ease both;
+  }
+  .legacy-menu-link {
+    opacity: 0;
+    animation: legacy-rise 600ms var(--ease-legacy) forwards;
+  }
+
+  .count-tick {
+    display: inline-block;
+    animation: legacy-tick 320ms var(--ease-legacy);
+  }
+
+  /* Opening sequence: runs on CSS alone and always ends hidden. */
+  .intro {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    display: grid;
+    place-items: center;
+    background-color: var(--background);
+    animation: intro-out 400ms var(--ease-legacy) 1100ms forwards;
+  }
+  html[data-intro-seen] .intro {
+    display: none;
+  }
+  .intro-texture {
+    opacity: 0;
+    animation: intro-texture 200ms ease forwards;
+  }
+  .intro-ornament {
+    opacity: 0;
+    animation: legacy-fade-in 400ms ease 200ms forwards;
+  }
+  .intro-logo {
+    opacity: 0;
+    animation: legacy-fade-in 500ms ease 400ms forwards;
+  }
+  .intro-sub {
+    opacity: 0;
+    animation: legacy-fade-in 400ms ease 700ms forwards;
+  }
+
+  .hero-light {
+    animation: hero-light 18s ease-in-out infinite alternate;
+  }
+  .hero-dust {
+    position: absolute;
+    border-radius: 9999px;
+    background-color: var(--gold);
+    opacity: 0;
+    animation: hero-dust linear infinite;
+  }
+  .scroll-cue {
+    animation: scroll-cue 2.2s var(--ease-legacy) infinite;
+  }
+}
+
+@keyframes legacy-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes legacy-fade-out {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+@keyframes legacy-panel-in {
+  from { opacity: 0; transform: translateY(12px) scale(0.97); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes legacy-panel-out {
+  from { opacity: 1; transform: translateY(0) scale(1); }
+  to { opacity: 0; transform: translateY(12px) scale(0.97); }
+}
+@keyframes legacy-rise {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes legacy-tick {
+  from { opacity: 0.35; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes intro-texture {
+  to { opacity: 0.16; }
+}
+@keyframes intro-out {
+  to { opacity: 0; visibility: hidden; pointer-events: none; }
+}
+@keyframes hero-light {
+  from { transform: translate3d(-3%, 0, 0); opacity: 0.75; }
+  to { transform: translate3d(3%, 2%, 0); opacity: 1; }
+}
+@keyframes hero-dust {
+  0% { opacity: 0; transform: translate3d(0, 0, 0); }
+  20% { opacity: 0.55; }
+  80% { opacity: 0.35; }
+  100% { opacity: 0; transform: translate3d(14px, -70px, 0); }
+}
+@keyframes scroll-cue {
+  0% { transform: translateY(-100%); }
+  100% { transform: translateY(260%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .intro {
+    display: none;
+  }
+  .hero-light,
+  .hero-dust,
+  .scroll-cue,
+  .count-tick,
+  .legacy-overlay,
+  .legacy-panel {
+    animation: none !important;
+  }
+  .legacy-menu-link {
+    animation: none;
+    opacity: 1;
+  }
+}
+
+/* The floating pass shortcut steps aside while any menu, form or modal is open. */
+body[data-scroll-locked] .floating-pass {
+  display: none;
 }
